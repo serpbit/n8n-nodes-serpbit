@@ -21,6 +21,9 @@
     "name": "Serpbit",
     "email": "support@serpbit.com"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "bugs": {
     "email": "support@serpbit.com"
   },
