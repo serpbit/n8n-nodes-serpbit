@@ -1,0 +1,40 @@
+# Publishes n8n-nodes-serpbit to npm with a provenance statement when a version tag is pushed. n8n verifies only nodes
+# published this way (since 2026-05-01), and npm signs provenance only for a public repository: this workflow runs in
+# github.com/serpbit/n8n-nodes-serpbit.
+#
+# npm takes GitHub's OIDC token once the package's Settings → Trusted Publishers names GitHub Actions, owner serpbit,
+# repository n8n-nodes-serpbit, workflow publish.yml. Until then (the first version, if npm offers that page only for a
+# package that exists), an NPM_TOKEN secret in this repository does: a granular token with write on the package.
+#
+# A release: `npm run release` on main (n8n-node release: lint, build, version bump, changelog, tag, push), or a tag
+# pushed by hand for the version package.json has. The tag starts this workflow, where `npm run release` sees
+# GITHUB_ACTIONS and runs lint, build and `npm publish` with NPM_CONFIG_PROVENANCE=true.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # n8n-workflow's isolated-vm wants Node 24.
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Release
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

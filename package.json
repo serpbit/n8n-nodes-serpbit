@@ -1,0 +1,60 @@
+{
+  "name": "n8n-nodes-serpbit",
+  "version": "0.1.0",
+  "description": "Google Search, News, Images, Videos, Shopping, Maps, Autocomplete and AI Mode in n8n workflows and AI agents, through Serpbit.",
+  "license": "MIT",
+  "homepage": "https://serpbit.com/docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serpbit/n8n-nodes-serpbit.git"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "serp",
+    "google search api",
+    "serp api",
+    "web search",
+    "ai agents"
+  ],
+  "author": {
+    "name": "Serpbit",
+    "email": "support@serpbit.com"
+  },
+  "bugs": {
+    "email": "support@serpbit.com"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "node --test test/output.test.js"
+  },
+  "files": [
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/SerpbitApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Serpbit/Serpbit.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.3",
+    "eslint": "9.39.4",
+    "prettier": "3.8.3",
+    "release-it": "20.2.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

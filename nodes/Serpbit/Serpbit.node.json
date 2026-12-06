@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-serpbit.serpbit",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://serpbit.com/docs/#start"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://serpbit.com/docs/"
+			}
+		]
+	}
+}
