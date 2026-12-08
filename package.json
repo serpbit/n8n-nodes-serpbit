@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-serpbit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Google Search, News, Images, Videos, Shopping, Maps, Autocomplete and AI Mode in n8n workflows and AI agents, through Serpbit.",
   "license": "MIT",
   "homepage": "https://serpbit.com/docs/",

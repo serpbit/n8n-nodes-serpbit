@@ -70,14 +70,23 @@ export const batchFields: INodeProperties[] = [
 		displayOptions: show(['create']),
 	},
 	{
-		displayName: 'Webhook URL',
-		name: 'webhook',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. https://n8n.example.com/webhook/serpbit',
-		description:
-			'An HTTPS address that gets each answer as it comes (batch.item), then the end of the batch (batch.completed)',
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: show(['create']),
+		options: [
+			{
+				displayName: 'Webhook URL',
+				name: 'webhook',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. https://n8n.example.com/webhook/serpbit',
+				description:
+					'An HTTPS address that gets each answer as it comes (batch.item), then the end of the batch (batch.completed)',
+			},
+		],
 	},
 	{
 		displayName: 'Batch ID',
@@ -123,15 +132,5 @@ export const batchFields: INodeProperties[] = [
 			send: { type: 'query', property: 'limit' },
 			output: { maxResults: '={{ $value }}' },
 		},
-	},
-	{
-		displayName: 'Offset',
-		name: 'offset',
-		type: 'number',
-		typeOptions: { minValue: 0 },
-		default: 0,
-		description: 'The first call to return, counted from 0 in the order of the batch',
-		displayOptions: show(['getResults'], { returnAll: [false] }),
-		routing: { send: { type: 'query', property: 'offset' } },
 	},
 ];

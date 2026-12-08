@@ -15,18 +15,18 @@ test('the answer is one item; Split Into Items gives one per result, none for no
 	const body = { organic: [{ position: 1 }, { position: 2 }], related_questions: ['How do I choose one?'] };
 	const items = [{ json: body }];
 	assert.deepEqual(await answer('organic').call(context(), items, ok(body)), items);
-	assert.deepEqual(await answer('organic').call(context({ split: true }), items, ok(body)), [
+	assert.deepEqual(await answer('organic', 'searchOptions').call(context({ 'searchOptions.split': true }), items, ok(body)), [
 		{ json: { position: 1 } },
 		{ json: { position: 2 } },
 	]);
-	assert.deepEqual(await answer('organic').call(context({ split: true }), [{ json: {} }], ok({})), []);
+	assert.deepEqual(await answer('organic', 'searchOptions').call(context({ 'searchOptions.split': true }), [{ json: {} }], ok({})), []);
 	// AI Mode has no list to split.
-	assert.deepEqual(await answer().call(context({ split: true }), items, ok(body)), items);
+	assert.deepEqual(await answer().call(context({ 'searchOptions.split': true }), items, ok(body)), items);
 });
 
 test('a Markdown answer is one item, { markdown }', async () => {
 	const md = '# Google AI Mode: "why is the sky blue"\n\nRayleigh scattering.';
-	assert.deepEqual(await answer('organic').call(context({ split: true }), [{ json: md }], ok(md)), [
+	assert.deepEqual(await answer('organic', 'searchOptions').call(context({ 'searchOptions.split': true }), [{ json: md }], ok(md)), [
 		{ json: { markdown: md } },
 	]);
 });
@@ -36,8 +36,8 @@ test('no results is an answer: the list empty, no items when split, No results i
 	const body = { error: 'no_results', message, attempts: 2, request_id: 'r1' };
 	const none = { statusCode: 422, headers: { 'x-request-id': 'r1' }, body };
 	assert.deepEqual(await answer('organic').call(context(), [{ json: body }], none), [{ json: { organic: [], ...body } }]);
-	assert.deepEqual(await answer('organic').call(context({ split: true }), [{ json: body }], none), []);
-	assert.deepEqual(await answer('organic').call(context({ output: 'md', split: true }), [{ json: body }], none), [
+	assert.deepEqual(await answer('organic', 'searchOptions').call(context({ 'searchOptions.split': true }), [{ json: body }], none), []);
+	assert.deepEqual(await answer('organic', 'searchOptions').call(context({ output: 'md', 'searchOptions.split': true }), [{ json: body }], none), [
 		{ json: { markdown: `No results. ${message}` } },
 	]);
 	// Any other 422 is still a refusal.
@@ -92,9 +92,9 @@ test("a batch's results are one item per call, none when the page has none", asy
 
 test("a batch's body takes the calls as JSON text or as a list, and the webhook when given", async () => {
 	const calls = [{ path: '/v1/search', params: { q: 'running shoes' }, id: 'kw-1' }];
-	const fromText = await batchBody.call(context({ requests: JSON.stringify(calls), webhook: '' }), {});
+	const fromText = await batchBody.call(context({ requests: JSON.stringify(calls), 'additionalFields.webhook': '' }), {});
 	assert.deepEqual(fromText.body, { requests: calls });
-	const fromList = await batchBody.call(context({ requests: calls, webhook: ' https://n8n.example.com/webhook/x ' }), {});
+	const fromList = await batchBody.call(context({ requests: calls, 'additionalFields.webhook': ' https://n8n.example.com/webhook/x ' }), {});
 	assert.deepEqual(fromList.body, { requests: calls, webhook: 'https://n8n.example.com/webhook/x' });
 	await assert.rejects(batchBody.call(context({ requests: '[{"path": ' }), {}), /'Requests' is not valid JSON/);
 	await assert.rejects(batchBody.call(context({ requests: { path: '/v1/search' } }), {}), /'Requests' is not a list of calls/);

@@ -179,8 +179,21 @@ const anyOf = (values: Array<[string, string]>): INodePropertyOptions[] => [
 	...values.map(([name, value]) => ({ name, value })),
 ];
 
+/** 'Split Into Items': each entry of the operation's list (organic, news, places...) as its own item. */
+const split = (description: string): Field => ({
+	displayName: 'Split Into Items',
+	name: 'split',
+	type: 'boolean',
+	default: false,
+	description,
+});
+const splitResults = split(
+	'Whether to give each result its own item. Off: the whole answer is one item, with its other blocks (AI Overview, People also ask…). JSON output only.',
+);
+
 const searchOptions = byName([
 	...common,
+	splitResults,
 	num,
 	start('One later page by itself: 10 is page 2, up to 190. Not with more than one page.'),
 	{
@@ -217,6 +230,7 @@ const searchOptions = byName([
 
 const newsOptions = byName([
 	...common,
+	splitResults,
 	num,
 	start('One later page by itself: 10 is page 2, up to 190. Not with more than one page.'),
 	{
@@ -238,6 +252,7 @@ const tabStart = start('One later page by itself: 10 is page 2. Not with more th
 
 const shoppingOptions = byName([
 	...common,
+	splitResults,
 	tabStart,
 	{
 		displayName: 'Filter Token',
@@ -252,6 +267,7 @@ const shoppingOptions = byName([
 
 const imagesOptions = byName([
 	...common,
+	splitResults,
 	tabStart,
 	{
 		displayName: 'Size',
@@ -330,6 +346,7 @@ const imagesOptions = byName([
 
 const videosOptions = byName([
 	...common,
+	splitResults,
 	tabStart,
 	{
 		displayName: 'Duration',
@@ -347,10 +364,12 @@ const videosOptions = byName([
 
 const mapsOptions = byName([
 	...common,
+	splitResults,
 	start('One later page by itself: 20 is page 2 on the desktop, 10 on a phone. Not with more than one page.'),
 ]);
 
 const autocompleteOptions = byName([
+	splitResults,
 	{
 		displayName: 'Client',
 		name: 'client',
@@ -385,7 +404,8 @@ const autocompleteOptions = byName([
 
 const aiModeOptions = byName([gl, hl, location]);
 
-const productOptions: Field[] = [
+const productOptions = byName([
+	split("Whether to give each store its own item. Off: the whole answer is one item, with the product. JSON output only."),
 	{
 		displayName: 'More Stores',
 		name: 'more_stores',
@@ -395,9 +415,10 @@ const productOptions: Field[] = [
 		description: 'Presses of "More stores", 0 to 15. Each adds up to ten stores.',
 		routing: query('more_stores'),
 	},
-];
+]);
 
 const customSearchOptions = byName([
+	split("Whether to give each result of 'items' its own item. Off: the whole answer is one item."),
 	{
 		displayName: 'Number of Results',
 		name: 'num',
@@ -606,9 +627,10 @@ const lists: Record<string, string> = {
 	customSearch: 'items',
 };
 
-const get = (url: string, list?: string) => ({
+/** A GET operation; with a list, its Options collection holds 'Split Into Items'. */
+const get = (url: string, list?: string, collection?: string) => ({
 	request: { method: 'GET' as const, url },
-	output: { postReceive: [answer(list)] },
+	output: { postReceive: [answer(list, collection)] },
 });
 
 export const googleOperations: INodeProperties[] = [
@@ -632,7 +654,7 @@ export const googleOperations: INodeProperties[] = [
 				value: 'autocomplete',
 				action: 'Get search suggestions',
 				description: "Google's search-box suggestions for text as typed. 1 credit.",
-				routing: get('/v1/autocomplete', lists.autocomplete),
+				routing: get('/v1/autocomplete', lists.autocomplete, 'autocompleteOptions'),
 			},
 			{
 				name: 'Custom Search',
@@ -640,21 +662,21 @@ export const googleOperations: INodeProperties[] = [
 				action: 'Search with custom search parameters',
 				description:
 					"Google's Custom Search JSON API, drop-in: its parameters and its JSON. 1 credit a page, 2 for pictures.",
-				routing: get('/customsearch/v1', lists.customSearch),
+				routing: get('/customsearch/v1', lists.customSearch, 'customSearchOptions'),
 			},
 			{
 				name: 'Images',
 				value: 'images',
 				action: 'Search images',
 				description: "Google's Images tab, about 100 pictures a page. 2 credits a page.",
-				routing: get('/v1/images', lists.images),
+				routing: get('/v1/images', lists.images, 'imagesOptions'),
 			},
 			{
 				name: 'Maps',
 				value: 'maps',
 				action: 'Search places',
 				description: 'Places as Google Maps lists them, 20 a page. 1 credit a page.',
-				routing: get('/v1/maps', lists.maps),
+				routing: get('/v1/maps', lists.maps, 'mapsOptions'),
 			},
 			{
 				name: 'News',
@@ -662,7 +684,7 @@ export const googleOperations: INodeProperties[] = [
 				action: 'Search news',
 				description:
 					"Google's News tab, and with 'Content' the articles' text. 1 credit a page, 1 more an article read.",
-				routing: get('/v1/news', lists.news),
+				routing: get('/v1/news', lists.news, 'newsOptions'),
 			},
 			{
 				name: 'Search',
@@ -670,14 +692,14 @@ export const googleOperations: INodeProperties[] = [
 				action: 'Search the web',
 				description:
 					"Google's results page: organic results, AI Overview, knowledge panel, People also ask. 1 credit a page, 1 more a page read.",
-				routing: get('/v1/search', lists.search),
+				routing: get('/v1/search', lists.search, 'searchOptions'),
 			},
 			{
 				name: 'Shopping',
 				value: 'shopping',
 				action: 'Search products',
 				description: "Google's Shopping tab and its filters. 2 credits a page.",
-				routing: get('/v1/shopping', lists.shopping),
+				routing: get('/v1/shopping', lists.shopping, 'shoppingOptions'),
 			},
 			{
 				name: 'Shopping Product',
@@ -685,14 +707,14 @@ export const googleOperations: INodeProperties[] = [
 				action: 'Get product offers',
 				description:
 					'A product and every store that sells it, for US buyers in English. 1 credit; an unknown product is free.',
-				routing: get('/v1/shopping/product', lists.shoppingProduct),
+				routing: get('/v1/shopping/product', lists.shoppingProduct, 'productOptions'),
 			},
 			{
 				name: 'Videos',
 				value: 'videos',
 				action: 'Search videos',
 				description: "Google's Videos tab, ten a page. 1 credit a page.",
-				routing: get('/v1/videos', lists.videos),
+				routing: get('/v1/videos', lists.videos, 'videosOptions'),
 			},
 		],
 		default: 'search',
@@ -783,26 +805,6 @@ export const googleFields: INodeProperties[] = [
 		default: 'json',
 		displayOptions: show(withOutput),
 		routing: query('output'),
-	},
-	{
-		displayName: 'Split Into Items',
-		name: 'split',
-		type: 'boolean',
-		default: false,
-		description:
-			'Whether to give each result its own item. Off: the whole answer is one item, with its other blocks (AI Overview, People also ask…).',
-		displayOptions: show(
-			withOutput.filter((operation) => lists[operation]),
-			{ output: ['json'] },
-		),
-	},
-	{
-		displayName: 'Split Into Items',
-		name: 'split',
-		type: 'boolean',
-		default: false,
-		description: "Whether to give each result of 'items' its own item. Off: the whole answer is one item.",
-		displayOptions: show(['customSearch']),
 	},
 	options('searchOptions', 'search', searchOptions),
 	options('newsOptions', 'news', newsOptions),

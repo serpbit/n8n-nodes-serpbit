@@ -56,9 +56,9 @@ option you don't add is not sent, so the API's default applies. Failed calls are
 
 ## Output
 
-- **JSON** (the default) is the API's answer as one item. **Split Into Items** gives each result its own item, so the
-  next node runs once per result (a row in Google Sheets, say). The answer's other blocks, such as the AI Overview and
-  People also ask, are left out then, and an answer with no results gives no items.
+- **JSON** (the default) is the API's answer as one item. **Split Into Items**, under Options, gives each result its
+  own item, so the next node runs once per result (a row in Google Sheets, say). The answer's other blocks, such as the
+  AI Overview and People also ask, are left out then, and an answer with no results gives no items.
 - **Markdown** (`output=md`) is one item, `{ "markdown": "…" }`: the same answer written for a language model to read.
 - A search Google has no results for costs nothing and does not stop the workflow. With JSON it is one item with an
   empty `organic` and the API's reason (`"error": "no_results"`, `message`, `request_id`); with Split Into Items, no
@@ -91,8 +91,7 @@ each organic result its own item, and keeps the position, title and link.
         "resource": "google",
         "operation": "search",
         "q": "espresso grinder",
-        "split": true,
-        "searchOptions": { "gl": "de", "hl": "de" }
+        "searchOptions": { "gl": "de", "hl": "de", "split": true }
       }
     },
     {
@@ -132,8 +131,8 @@ set the node's **Settings → Execute Once**, so that the list makes one batch a
 {{ $input.all().map((item, i) => ({ path: "/v1/search", params: { q: item.json.keyword }, id: String(i) })) }}
 ```
 
-With a **Webhook URL** (an n8n Webhook trigger's production URL, for example), each answer is posted there as it
-comes. Without one, read them with **Get Results**, which gives one item per call. Answers are kept for 24 hours after
-the batch ends.
+With a **Webhook URL** under Additional Fields (an n8n Webhook trigger's production URL, for example), each answer is
+posted there as it comes. Without one, read them with **Get Results**, which gives one item per call, or the first
+**Limit** of them. Answers are kept for 24 hours after the batch ends.
 
 Checked on n8n 2.50.7. The free plan gives 1,000 credits a month, with no card.

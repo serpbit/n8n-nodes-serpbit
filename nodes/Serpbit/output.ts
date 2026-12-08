@@ -58,6 +58,7 @@ function noResults(
 	ctx: IExecuteSingleFunctions,
 	response: IN8nHttpFullResponse,
 	list?: string,
+	collection?: string,
 ): INodeExecutionData[] | undefined {
 	const body = response.body as IDataObject | undefined;
 	if (response.statusCode !== 422 || typeof body !== 'object' || body === null || body.error !== 'no_results') {
@@ -66,19 +67,24 @@ function noResults(
 	if (ctx.getNodeParameter('output', 'json') === 'md') {
 		return [{ json: { markdown: `No results. ${String(body.message ?? '')}`.trim() } }];
 	}
-	if (list && (ctx.getNodeParameter('split', false) as boolean)) {
+	if (list && split(ctx, collection)) {
 		return [];
 	}
 	return [{ json: list ? { [list]: [], ...body } : body }];
+}
+
+/** Whether 'Split Into Items' is on in the operation's Options collection. */
+function split(ctx: IExecuteSingleFunctions, collection?: string): boolean {
+	return collection !== undefined && (ctx.getNodeParameter(`${collection}.split`, false) as boolean);
 }
 
 /**
  * The answer as n8n items. A Markdown answer (output=md) is one item, { markdown }. A JSON answer is one item, or with
  * 'Split Into Items' one item for each entry of its list (organic, news, places...), none when the list is empty.
  */
-export function answer(list?: string): PostReceive {
+export function answer(list?: string, collection?: string): PostReceive {
 	return async function (this: IExecuteSingleFunctions, items, response) {
-		const none = noResults(this, response, list);
+		const none = noResults(this, response, list, collection);
 		if (none) {
 			return none;
 		}
@@ -86,7 +92,7 @@ export function answer(list?: string): PostReceive {
 		if (typeof response.body === 'string') {
 			return [{ json: { markdown: response.body } }];
 		}
-		if (!list || !(this.getNodeParameter('split', false) as boolean)) {
+		if (!list || !split(this, collection)) {
 			return items;
 		}
 		const entries = (response.body as IDataObject | undefined)?.[list];
@@ -124,7 +130,7 @@ export async function batchBody(
 		});
 	}
 	const body: IDataObject = { requests };
-	const webhook = (this.getNodeParameter('webhook', '') as string).trim();
+	const webhook = (this.getNodeParameter('additionalFields.webhook', '') as string).trim();
 	if (webhook) {
 		body.webhook = webhook;
 	}
